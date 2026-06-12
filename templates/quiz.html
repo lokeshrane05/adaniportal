@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Safety Quiz{% endblock %}
+{% block page_title %}Safety Assessment & Training Quiz{% endblock %}
+{% block page_subtitle %}Evaluate your knowledge of station hazard guidelines and safety procedures{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 2fr 1.1fr; gap: 24px; margin-bottom: 32px;">
+
+    <!-- Left Column: Quiz Section -->
+    <div>
+        <div class="glass-card" style="margin-bottom: 0;">
+            {% if quiz_finished %}
+            <!-- Results Screen -->
+            <div style="text-align: center; padding: 40px 20px;">
+                <div style="width: 140px; height: 140px; border-radius: 50%; border: 6px solid {% if score >= 80 %}var(--accent-green){% elif score >= 60 %}var(--accent-amber){% else %}var(--accent-red){% endif %}; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 24px; background-color: rgba(255,255,255,0.02); box-shadow: 0 0 20px rgba(0,0,0,0.2);">
+                    <div style="font-size: 2.2rem; font-weight: 800; color: #ffffff;">{{ score }}%</div>
+                    <div style="font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; margin-top: 4px; font-weight: 600;">Score</div>
+                </div>
+
+                <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 12px;">Quiz Complete!</h3>
+                <p style="font-size: 0.95rem; color: var(--text-secondary); max-width: 480px; margin: 0 auto 24px; line-height: 1.5;">
+                    You answered <strong style="color: var(--text-primary);">{{ correct_count }}</strong> out of <strong style="color: var(--text-primary);">{{ total_count }}</strong> questions correctly.
+                    
+                    {% if score >= 80 %}
+                    <span style="color: var(--accent-green); display: block; margin-top: 12px; font-weight: 600;"><i class="fa-solid fa-circle-check"></i> Outstanding! You meet the safety compliance threshold.</span>
+                    {% elif score >= 60 %}
+                    <span style="color: var(--accent-amber); display: block; margin-top: 12px; font-weight: 600;"><i class="fa-solid fa-circle-exclamation"></i> Passed, but review of safety SOPs is recommended.</span>
+                    {% else %}
+                    <span style="color: var(--accent-red); display: block; margin-top: 12px; font-weight: 600;"><i class="fa-solid fa-triangle-exclamation"></i> Warning: Safety compliance score is below standard. Please re-take assessment.</span>
+                    {% endif %}
+                </p>
+
+                <div style="display: flex; justify-content: center; gap: 14px;">
+                    <a href="{{ url_for('quiz') }}" class="btn btn-primary">
+                        <i class="fa-solid fa-rotate-left"></i> Re-Take Assessment
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                        <i class="fa-solid fa-gauge-high"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <!-- MCQ Quiz Form -->
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-clipboard-check"></i> Safety Assessment Test</h3>
+            </div>
+            <form action="{{ url_for('quiz') }}" method="POST">
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5;">
+                    Verify safety protocols by completing this multiple-choice questionnaire. The results are recorded instantly in the portal database.
+                </p>
+
+                {% if questions %}
+                    {% for q in questions %}
+                    <div class="quiz-question-card">
+                        <div class="quiz-question-text">
+                            <span style="color: var(--accent-orange); font-weight: 700; margin-right: 6px;">Q{{ loop.index }}.</span>
+                            {{ q.question }}
+                        </div>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="question_{{ q.id }}" value="A" required>
+                                <span><strong>A.</strong> {{ q.option_a }}</span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="question_{{ q.id }}" value="B">
+                                <span><strong>B.</strong> {{ q.option_b }}</span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="question_{{ q.id }}" value="C">
+                                <span><strong>C.</strong> {{ q.option_c }}</span>
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="question_{{ q.id }}" value="D">
+                                <span><strong>D.</strong> {{ q.option_d }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div style="margin-top: 32px; border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; justify-content: flex-end;">
+                        <button type="submit" class="btn btn-primary" style="width: 180px;">
+                            <i class="fa-solid fa-square-poll-horizontal" style="margin-right: 6px;"></i> Submit Answers
+                        </button>
+                    </div>
+                {% else %}
+                    <p style="text-align: center; color: var(--text-secondary); padding: 40px;">No assessment questions registered in the database.</p>
+                {% endif %}
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Leaderboard -->
+    <div>
+        <div class="glass-card" style="margin-bottom: 0;">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-award"></i> Safety Hall of Fame</h3>
+            </div>
+            
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.4;">
+                Rankings of employees based on their highest achieved score in the weekly safety assessment checks.
+            </p>
+
+            <div class="leaderboard-list">
+                {% if leaderboard %}
+                    {% for score in leaderboard %}
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                            {{ loop.index }}
+                        </div>
+                        <div class="leaderboard-name">{{ score.employee_name }}</div>
+                        <div class="leaderboard-score">{{ score.score }}%</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No records on board.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

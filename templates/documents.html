@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}SOP Repository{% endblock %}
+{% block page_title %}Safety Documents & SOP Repository{% endblock %}
+{% block page_subtitle %}Access official operating guidelines, hazard manual files, and maintenance logs{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: {% if current_user.is_admin() %}1.2fr 2fr{% else %}1fr{% endif %}; gap: 24px; margin-bottom: 32px;">
+
+    <!-- Left Column: Upload Panel (Admin Only) -->
+    {% if current_user.is_admin() %}
+    <div>
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Document</h3>
+            </div>
+            <form action="{{ url_for('upload_document') }}" method="POST" enctype="multipart/form-data">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
+                    Add official SOP manuals, fire procedures, or hazard lists to the portal directories. File uploads must be PDFs only.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label" for="docTitle">Document Title</label>
+                    <input type="text" id="docTitle" name="title" class="form-control" placeholder="e.g. Turbine Unit 1 Lubrication Guide" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="docCat">Document Category</label>
+                    <select id="docCat" name="category" class="form-control" required>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="document">PDF Document File</label>
+                    <input type="file" id="document" name="document" class="form-control" accept=".pdf" required>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Allowed formats: PDF only. Max size: 16MB.</p>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-solid fa-file-arrow-up" style="margin-right: 6px;"></i> Publish Document
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Right Column: Documents Browser -->
+    <div style="{% if not current_user.is_admin() %}grid-column: 1 / span 1;{% endif %}">
+        <div class="glass-card" style="margin-bottom: 0;">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-regular fa-folder-open"></i> Safety Manuals & SOPs</h3>
+            </div>
+
+            <!-- Search Form -->
+            <form action="{{ url_for('documents') }}" method="GET" class="search-bar">
+                <input type="text" name="search" class="form-control" placeholder="Search files by title keyword..." value="{{ search }}">
+                {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                </button>
+                {% if search %}
+                <a href="{{ url_for('documents', category=selected_category) }}" class="btn btn-secondary">Clear</a>
+                {% endif %}
+            </form>
+
+            <!-- Category Tabs -->
+            <div class="tab-filters">
+                <a href="{{ url_for('documents', search=search) }}" class="tab-filter-btn {% if not selected_category %}active{% endif %}">All SOPs</a>
+                {% for cat in categories %}
+                <a href="{{ url_for('documents', category=cat, search=search) }}" class="tab-filter-btn {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+                {% endfor %}
+            </div>
+
+            <!-- Table Logs -->
+            <div class="table-container">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Document Title</th>
+                            <th>Category</th>
+                            <th>Upload Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if documents %}
+                            {% for doc in documents %}
+                            <tr>
+                                <td style="font-family: var(--font-mono); font-size: 0.8rem;">#{{ doc.id }}</td>
+                                <td>
+                                    <div style="font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-regular fa-file-pdf" style="color: var(--accent-red); font-size: 1.1rem;"></i>
+                                        <span>{{ doc.title }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge" style="background-color: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                        {{ doc.category }}
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.85rem; color: var(--text-secondary);">
+                                    {{ doc.uploaded_at.strftime('%Y-%m-%d') }}
+                                </td>
+                                <td>
+                                    <!-- Download Direct Link -->
+                                    <a href="{{ url_for('download_document', filename=doc.file_path) }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-download" style="font-size: 0.75rem;"></i> Download
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 30px;">
+                                    No safety documents or SOPs found matching your search.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

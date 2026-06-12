@@ -1,0 +1,21 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database files
+database/*.db
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+
+# User uploads (if any)
+# We can allow the pre-existing docs but ignore any other dynamic uploads
+static/uploads/*
+!static/uploads/docs/

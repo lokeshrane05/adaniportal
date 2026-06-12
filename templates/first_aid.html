@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}First Aid Knowledge Center{% endblock %}
+{% block page_title %}First Aid Knowledge Center{% endblock %}
+{% block page_subtitle %}Instant emergency response checklists for industrial operations and accidents{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="glass-card-header">
+        <h3 class="glass-card-title" style="color: var(--accent-red);"><i class="fa-solid fa-heart-pulse"></i> Medical Emergency Directory</h3>
+        <span style="font-size: 0.8rem; color: var(--text-secondary); background: var(--accent-red-glow); padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.2);">
+            Always dial Extension <strong>1003</strong> for Medical Room
+        </span>
+    </div>
+    
+    <div class="first-aid-grid">
+        <!-- 1. Burns -->
+        <div class="first-aid-card">
+            <div class="first-aid-header">
+                <div class="first-aid-icon"><i class="fa-solid fa-fire"></i></div>
+                <h3>Thermal & Steam Burns</h3>
+            </div>
+            <div class="first-aid-content">
+                <div class="first-aid-section">
+                    <h4>Symptoms</h4>
+                    <p>Redness, severe pain, swelling, blisters, charred skin (third-degree burns).</p>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Immediate Actions</h4>
+                    <ul>
+                        <li>Cool the burn with running tap water for at least 10 minutes.</li>
+                        <li>Do NOT apply ice, butter, or ointments to the wound.</li>
+                        <li>Remove jewelry/tight clothing before swelling starts.</li>
+                        <li>Cover with clean, dry plastic wrap or sterile non-stick bandage.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Prevention Tips</h4>
+                    <ul>
+                        <li>Wear heat-resistant sleeves and gloves when working near steam lines.</li>
+                        <li>De-energize steam valves and check temperature meters.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Emergency Procedure</h4>
+                    <p>Contact Medical Officer. If the burn covers more than 3 inches or is on the face, hands, or joints, transport immediately to local trauma center.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Electric Shock -->
+        <div class="first-aid-card" style="border-color: rgba(245, 158, 11, 0.2);">
+            <div class="first-aid-header">
+                <div class="first-aid-icon" style="color: var(--accent-amber); background-color: rgba(245, 158, 11, 0.1);"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Electric Shock</h3>
+            </div>
+            <div class="first-aid-content">
+                <div class="first-aid-section">
+                    <h4>Symptoms</h4>
+                    <p>Loss of consciousness, difficulty breathing, muscle spasms, burn marks at entry/exit points, cardiac arrest.</p>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Immediate Actions</h4>
+                    <ul>
+                        <li>Do NOT touch the victim with bare hands if they are in contact with the live source.</li>
+                        <li>Turn off power main supply immediately.</li>
+                        <li>Use non-conductive object (dry wood or rubber hose) to slide the wire away.</li>
+                        <li>Check responsiveness. If breathing is absent, start CPR immediately.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Prevention Tips</h4>
+                    <ul>
+                        <li>Perform voltage tests using certified probes.</li>
+                        <li>Verify insulating mats are present at high-voltage panels.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Emergency Procedure</h4>
+                    <p>Call Plant Fire & Rescue control room. Hook up an Automated External Defibrillator (AED) if available. Keep victim still and warm.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Heat Stroke -->
+        <div class="first-aid-card">
+            <div class="first-aid-header">
+                <div class="first-aid-icon" style="color: var(--accent-blue); background-color: rgba(59, 130, 246, 0.1);"><i class="fa-solid fa-temperature-arrow-up"></i></div>
+                <h3>Heat Exhaustion & Stroke</h3>
+            </div>
+            <div class="first-aid-content">
+                <div class="first-aid-section">
+                    <h4>Symptoms</h4>
+                    <p>Extreme high body temp (above 40°C), confusion, slurred speech, dry hot skin, rapid pulse, fainting.</p>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Immediate Actions</h4>
+                    <ul>
+                        <li>Move the employee to a cool shade area or air-conditioned room.</li>
+                        <li>Cool the person down: apply wet cloths, ice packs to armpits/groin.</li>
+                        <li>If conscious, provide sips of cool water or electrolyte solution.</li>
+                        <li>Do NOT give fluids if they are vomiting or unconscious.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Prevention Tips</h4>
+                    <ul>
+                        <li>Adhere to hydration logs in boiler galleries.</li>
+                        <li>Perform heavy work in cooler shifts; use ventilation fans.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Emergency Procedure</h4>
+                    <p>Heat stroke is a medical emergency. Call emergency medical center immediately. Monitor respiration rates closely.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Chemical Exposure -->
+        <div class="first-aid-card">
+            <div class="first-aid-header">
+                <div class="first-aid-icon" style="color: var(--accent-green); background-color: rgba(16, 185, 129, 0.1);"><i class="fa-solid fa-flask"></i></div>
+                <h3>Chemical Spills & Burns</h3>
+            </div>
+            <div class="first-aid-content">
+                <div class="first-aid-section">
+                    <h4>Symptoms</h4>
+                    <p>Skin redness, irritation, burning sensation, breathing difficulty, dizziness.</p>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Immediate Actions</h4>
+                    <ul>
+                        <li>Flush skin or eyes with clean water at the safety shower station for 15-20 minutes.</li>
+                        <li>Remove contaminated clothing and shoes immediately.</li>
+                        <li>Locate the Chemical Safety Data Sheet (SDS) for chemical characteristics.</li>
+                        <li>Do NOT attempt to neutralize chemical with other agents.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Prevention Tips</h4>
+                    <ul>
+                        <li>Wear chemical-resistant apron, face shield, and butyl gloves in acid/alkali pump houses.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Emergency Procedure</h4>
+                    <p>Notify Control Room for spill isolation. Transport victim to clinic. Provide clinic doctors with exact chemical name from SDS.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Fractures -->
+        <div class="first-aid-card">
+            <div class="first-aid-header">
+                <div class="first-aid-icon" style="color: #a855f7; background-color: rgba(168, 85, 247, 0.1);"><i class="fa-solid fa-bone"></i></div>
+                <h3>Fractures & Fall Trauma</h3>
+            </div>
+            <div class="first-aid-content">
+                <div class="first-aid-section">
+                    <h4>Symptoms</h4>
+                    <p>Deformed limb shape, swelling, bruising, severe localized pain, inability to bear weight.</p>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Immediate Actions</h4>
+                    <ul>
+                        <li>Do NOT attempt to push the bone back or realign the limb.</li>
+                        <li>Immobilize the area using temporary splints or folded cardboard.</li>
+                        <li>Apply cold ice compress wrapped in towel to reduce swelling.</li>
+                        <li>In open fractures, cover the wound with a clean sterile pad.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Prevention Tips</h4>
+                    <ul>
+                        <li>Use safety harness and double lanyards at heights above 1.8m.</li>
+                        <li>Verify scaffold green tag is signed before climbing ladders.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Emergency Procedure</h4>
+                    <p>Do NOT move the patient if neck or spine injury is suspected. Direct medical rescuers to plant zone. Maintain immobilization.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Eye Injuries -->
+        <div class="first-aid-card">
+            <div class="first-aid-header">
+                <div class="first-aid-icon" style="color: #06b6d4; background-color: rgba(6, 180, 212, 0.1);"><i class="fa-solid fa-eye"></i></div>
+                <h3>Eye Trauma & Dust</h3>
+            </div>
+            <div class="first-aid-content">
+                <div class="first-aid-section">
+                    <h4>Symptoms</h4>
+                    <p>Pain, redness, excessive tearing, blurred vision, sensitivity to light, embedded particles.</p>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Immediate Actions</h4>
+                    <ul>
+                        <li>For dust or chemical splashes, immediately flush the eye using emergency eye wash bottle.</li>
+                        <li>Flush from inner corner outwards for at least 15 minutes.</li>
+                        <li>Do NOT rub the eye, as this may scratch the cornea.</li>
+                        <li>In case of puncture, do NOT touch or pull out embedded objects.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Prevention Tips</h4>
+                    <ul>
+                        <li>Wear sealed chemical-safety goggles when handling coal dust or lime powder.</li>
+                    </ul>
+                </div>
+                <div class="first-aid-section">
+                    <h4>Emergency Procedure</h4>
+                    <p>Cover both eyes lightly with a clean dressing (preventing eye movement) and transport directly to medical clinic.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

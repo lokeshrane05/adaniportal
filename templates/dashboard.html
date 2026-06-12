@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Operational Dashboard{% endblock %}
+{% block page_subtitle %}Real-time Plant Status & Safety Monitoring Panel{% endblock %}
+
+{% block content %}
+<!-- Safety Banner & Daily Tip -->
+<div class="safety-banner">
+    <div class="safety-banner-content">
+        <div class="safety-banner-title">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i> Daily Safety Focus
+        </div>
+        <p class="safety-banner-text">"{{ daily_tip }}"</p>
+    </div>
+    <div style="font-size: 2.2rem; opacity: 0.85;">
+        <i class="fa-solid fa-hard-hat"></i>
+    </div>
+</div>
+
+<!-- Stats Card Grid -->
+<div class="card-grid">
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>Registered Personnel</h3>
+            <div class="stat-value">{{ total_employees }}</div>
+        </div>
+        <div class="stat-icon">
+            <i class="fa-solid fa-users"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>Attendance Today</h3>
+            <div class="stat-value">{{ attendance_today }}</div>
+        </div>
+        <div class="stat-icon">
+            <i class="fa-solid fa-clipboard-user"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>Incidents Logged</h3>
+            <div class="stat-value">{{ incident_reports }}</div>
+        </div>
+        <div class="stat-icon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>Quiz Submissions</h3>
+            <div class="stat-value">{{ quiz_participation }}</div>
+        </div>
+        <div class="stat-icon">
+            <i class="fa-solid fa-award"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Split Layout -->
+<div class="analytics-grid">
+    <!-- Left Column: Visual Analytics (Admins Only) / Quick Actions (All) -->
+    <div>
+        {% if current_user.is_admin() %}
+        <!-- Admin Dashboard Charts -->
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-chart-line"></i> Attendance Trends</h3>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">Last 7 Days</span>
+            </div>
+            <div style="position: relative; height: 260px;">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+            <div class="glass-card" style="margin-bottom: 0;">
+                <div class="glass-card-header">
+                    <h3 class="glass-card-title"><i class="fa-solid fa-chart-pie"></i> Incidents Status</h3>
+                </div>
+                <div style="position: relative; height: 200px;">
+                    <canvas id="incidentsChart"></canvas>
+                </div>
+            </div>
+            <div class="glass-card" style="margin-bottom: 0;">
+                <div class="glass-card-header">
+                    <h3 class="glass-card-title"><i class="fa-solid fa-chart-column"></i> Quiz Grades</h3>
+                </div>
+                <div style="position: relative; height: 200px;">
+                    <canvas id="quizChart"></canvas>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Employee Quick Shortcuts -->
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-bolt"></i> Quick Portal Actions</h3>
+            </div>
+            <div class="quick-nav-grid">
+                <a href="{{ url_for('attendance') }}" class="quick-nav-card">
+                    <div class="quick-nav-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h4>Clock Attendance</h4>
+                    <p>Mark your check-in and check out attendance logs instantly.</p>
+                </a>
+                <a href="{{ url_for('incidents') }}" class="quick-nav-card">
+                    <div class="quick-nav-icon"><i class="fa-solid fa-file-invoice-solid"></i></div>
+                    <h4>Log Incident</h4>
+                    <p>File a direct safety incident report with images for investigation.</p>
+                </a>
+                <a href="{{ url_for('quiz') }}" class="quick-nav-card">
+                    <div class="quick-nav-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                    <h4>Take Safety Quiz</h4>
+                    <p>Review emergency safety guidelines and complete the weekly assessment.</p>
+                </a>
+                <a href="{{ url_for('safety_rules') }}" class="quick-nav-card">
+                    <div class="quick-nav-icon"><i class="fa-solid fa-shield-cat"></i></div>
+                    <h4>View Rules</h4>
+                    <p>Browse general turbine, boiler, and PPE operating procedures.</p>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Active Alerts (Unified Alert Feed) -->
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-bullhorn"></i> Live Broadcast Safety Alerts</h3>
+                <a href="{{ url_for('alerts') }}" class="btn btn-secondary btn-sm">View History</a>
+            </div>
+            <div>
+                {% if latest_alerts %}
+                    {% for alert in latest_alerts %}
+                    <div class="alert-strip {{ alert.priority.lower() }}">
+                        <div class="alert-icon">
+                            {% if alert.priority == 'High' %}<i class="fa-solid fa-circle-radiation"></i>
+                            {% elif alert.priority == 'Medium' %}<i class="fa-solid fa-triangle-exclamation"></i>
+                            {% else %}<i class="fa-solid fa-circle-info"></i>
+                            {% endif %}
+                        </div>
+                        <div class="alert-info">
+                            <h4>{{ alert.title }}</h4>
+                            <p>{{ alert.description }}</p>
+                        </div>
+                        <div class="alert-time">{{ alert.created_at.strftime('%H:%M') }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: var(--text-secondary); padding: 20px;">No broadcast alerts active today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Emergency & Leaderboard -->
+    <div>
+        <!-- Emergency Contacts -->
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title" style="color: var(--accent-red);"><i class="fa-solid fa-phone-flip"></i> Emergency Hotlines</h3>
+                {% if current_user.is_admin() %}
+                <button onclick="toggleElement('addContactForm')" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add</button>
+                {% endif %}
+            </div>
+            
+            {% if current_user.is_admin() %}
+            <!-- Add Emergency Contact Form (Collapsible) -->
+            <div id="addContactForm" style="display: none; background: rgba(0,0,0,0.2); padding: 16px; border-radius: var(--radius-sm); margin-bottom: 20px; border: 1px solid var(--border-color);">
+                <h4 style="font-size: 0.9rem; margin-bottom: 12px;"><i class="fa-solid fa-phone"></i> Register Emergency Hotline</h4>
+                <form action="{{ url_for('add_emergency_contact') }}" method="POST">
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <input type="text" name="department" class="form-control" placeholder="Department / Location Name" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <input type="text" name="contact_person" class="form-control" placeholder="Contact Officer Name" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <input type="text" name="phone_number" class="form-control" placeholder="Extension or Phone Number" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Add Contact</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for contact in emergency_contacts %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background-color: rgba(255, 255, 255, 0.01);">
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.95rem;">{{ contact.department }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;">{{ contact.contact_person }}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <a href="tel:{{ contact.phone_number }}" class="btn btn-secondary btn-sm" style="background-color: var(--accent-red-glow); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; font-family: var(--font-mono);">
+                            <i class="fa-solid fa-phone"></i> {{ contact.phone_number }}
+                        </a>
+                        {% if current_user.is_admin() %}
+                        <form action="{{ url_for('delete_emergency_contact', contact_id=contact.id) }}" method="POST" class="confirm-delete">
+                            <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--accent-red); padding: 6px 10px;">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quiz High Scores Leaderboard -->
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-ranking-star"></i> Safety Quiz Top Performers</h3>
+            </div>
+            <div class="leaderboard-list">
+                {% if quiz_leaderboard %}
+                    {% for score in quiz_leaderboard %}
+                    <div class="leaderboard-item">
+                        <div class="leaderboard-rank {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                            {{ loop.index }}
+                        </div>
+                        <div class="leaderboard-name">{{ score.employee_name }}</div>
+                        <div class="leaderboard-score">{{ score.score }}%</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: var(--text-secondary); padding: 10px;">No assessment records found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

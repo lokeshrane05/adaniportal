@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Safety Alerts{% endblock %}
+{% block page_title %}Safety Alerts & Broadcast System{% endblock %}
+{% block page_subtitle %}Live caution logs and operational updates across plant zones{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: {% if current_user.is_admin() %}1.2fr 2fr{% else %}1fr{% endif %}; gap: 24px; margin-bottom: 32px;">
+
+    <!-- Left Column: Add Alert Broadcast (Admin Only) -->
+    {% if current_user.is_admin() %}
+    <div>
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title" style="color: var(--accent-orange);"><i class="fa-solid fa-tower-broadcast"></i> Broadcast Alert</h3>
+            </div>
+            <form action="{{ url_for('add_alert') }}" method="POST">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5;">
+                    Publish active safety alarms or notifications directly onto all employee dashboards.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label" for="alertTitle">Alert Title</label>
+                    <input type="text" id="alertTitle" name="title" class="form-control" placeholder="e.g. Boiler Unit 3 Steam Safety Valve Leak" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="alertPriority">Severity Priority Level</label>
+                    <select id="alertPriority" name="priority" class="form-control" required>
+                        <option value="Low">Low - System Info / Normal Maintenance</option>
+                        <option value="Medium">Medium - Caution / Non-Critical Issue</option>
+                        <option value="High">High - Emergency Alert / Action Required</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="alertDesc">Alert Description / Warning Details</label>
+                    <textarea id="alertDesc" name="description" class="form-control" placeholder="Specify safety instructions, zones affected, and mandatory response measures..." required></textarea>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-solid fa-bullhorn" style="margin-right: 6px;"></i> Broadcast Live Alert
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Right Column: Active Broadcast Alerts Feed -->
+    <div style="{% if not current_user.is_admin() %}grid-column: 1 / span 1;{% endif %}">
+        <div class="glass-card" style="margin-bottom: 0;">
+            <div class="glass-card-header">
+                <h3 class="glass-card-title"><i class="fa-solid fa-bell-slash"></i> Live Warning Logs</h3>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% if alerts %}
+                    {% for alert in alerts %}
+                    <div style="background: rgba(255, 255, 255, 0.015); border: 1px solid var(--border-color); border-left: 5px solid {% if alert.priority == 'High' %}var(--accent-red){% elif alert.priority == 'Medium' %}var(--accent-amber){% else %}var(--accent-blue){% endif %}; border-radius: var(--radius-md); padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; transition: transform 0.2s ease;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                                <span class="badge" style="background-color: {% if alert.priority == 'High' %}var(--accent-red-glow){% elif alert.priority == 'Medium' %}rgba(245, 158, 11, 0.15){% else %}rgba(59, 130, 246, 0.15){% endif %}; color: {% if alert.priority == 'High' %}#fca5a5{% elif alert.priority == 'Medium' %}#fef08a{% else %}#bfdbfe{% endif %}; border: 1px solid rgba(255,255,255,0.05);">
+                                    {{ alert.priority }} Severity
+                                </span>
+                                <span style="font-size: 0.78rem; color: var(--text-muted);">
+                                    Broadcasted at {{ alert.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                </span>
+                            </div>
+                            
+                            <h4 style="font-size: 1.1rem; font-weight: 600; color: #ffffff; margin-bottom: 8px;">{{ alert.title }}</h4>
+                            <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.5; white-space: pre-line;">{{ alert.description }}</p>
+                        </div>
+                        
+                        {% if current_user.is_admin() %}
+                        <form action="{{ url_for('delete_alert', alert_id=alert.id) }}" method="POST" class="confirm-delete">
+                            <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--accent-red); padding: 8px 12px;">
+                                <i class="fa-regular fa-trash-can"></i> Dismiss
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align: center; color: var(--text-secondary); padding: 40px; background: rgba(255,255,255,0.01); border-radius: var(--radius-md); border: 1px dashed var(--border-color);">
+                        No safety alerts broadcasted on the network.
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
